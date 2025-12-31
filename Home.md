@@ -48,6 +48,7 @@
 ### 핵심 설계 포인트(요약)
 - **구간 단위 좌석 점유 모델**: 출발~도착 “구간 겹침”을 고려한 좌석 홀드/예약 판단
 - **Redis 기반 홀드(TTL)**: 홀드 만료 자동 해제 + 장바구니 TTL 연동
+- **JWT Stateless 인증**: Access Token(헤더) + Refresh Token(HttpOnly 쿠키) 기반 재발급
 - **에러 응답 포맷 통일**: ResponseCode 기반 메시지/코드 표준화 + 예외 핸들링 일원화
 - **부하테스트 기반 개선**: k6로 병목 파악 → 쿼리/캐시/구조 개선 포인트 정리
 
@@ -57,7 +58,7 @@
 ## 📘 기능 명세
 | 기능 분류 | 기능 설명 |
 |---|---|
-| 회원/인증 | OAuth2 소셜 로그인(Kakao/Naver), JWT 기반 인증(Stateless) |
+| 회원/인증 | OAuth2 소셜 로그인(Kakao/Naver), JWT 기반 인증(Stateless), 토큰 재발급 |
 | 기차 조회 | 출발역/도착역/날짜/시간 기반 조회, 정차역 순서(stopOrder) 기반 유효 노선 필터링, 페이징 조회 |
 | 좌석 조회 | 객차→좌석 구조 조회, 요청 구간(dep~arr) 기준 좌석 가능 여부 계산 |
 | 좌석 홀드 | Redis TTL 기반 홀드, 구간 겹침 검사로 중복 홀드 방지, 만료 시 자동 해제 |
@@ -84,6 +85,7 @@
  ┃ ┃ ┣ 📂redis         # Redis Store 모음
  ┃ ┃ ┣ 📂station       # 역(Station) 도메인
  ┃ ┃ ┣ 📂ticket        # 기차 티켓 도메인
+ ┃ ┃ ┣ 📂token         # 토큰 관련 도메인
  ┃ ┃ ┣ 📂train         # 기차/운행 도메인
  ┃ ┃ ┗ 📂user          # 사용자 도메인
  ┃ ┃  
@@ -109,8 +111,10 @@
 2. Provider(Kakao/Naver) 인증 후 Redirect → 우리 서버 callback 진입
 3. `CustomOAuth2UserService`에서 사용자 정보 로딩/회원가입 처리
 4. 성공 시 JWT 발급
-  - Refresh Token: `HttpOnly; Secure; SamSite=None`쿠키
-5. 이후 요청은 Refresh Token으로 인증
+   - Access Token: Response Header
+   - Refresh Token: `HttpOnly; Secure; SamSite=None`쿠키
+   - Refresh Token은 서버 저장소(DB/Redis 등)에도 저장(정책에 따라)
+5. 이후 요청은 Access Token으로 인증, 만료 시 Refresh Token으로 재발급
 
 <br>
 <br>
