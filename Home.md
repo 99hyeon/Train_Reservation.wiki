@@ -1,9 +1,7 @@
-# Japtangjjigae wiki HOME
+# Train_Reservation wiki HOME
 
-안녕하세요, **Japtangjjigae Backend** 위키입니다! 🤗 <br>
-하고 싶은 걸 다 해보자!라는 생각으로 잡탕찌개라는 이름을 지었는데 <br>
-어쩌다보니 기차 예매 프로젝트가 되어버린 저의 소박한 프로젝트네요ㅎㅎ <br>
-해당 위키는 Japtangjjigae 프로젝트의 구조와 개발 가이드를 문서화한 공간인데 한 번 둘러보고 가세요. <br>
+안녕하세요, **Train_Reservation Backend** 위키입니다! 🤗 <br>
+해당 위키는 Train_Reservation 프로젝트의 구조와 개발 가이드를 문서화한 공간입니다. <br>
 
 
 ## 목차
